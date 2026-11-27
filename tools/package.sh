@@ -5,7 +5,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 ref="${1:-HEAD}"
-version="$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' CHANGELOG.md | head -n 1)"
+# バージョンは対象 ref 時点の CHANGELOG.md の先頭の節から取る
+version="$(git show "$ref:CHANGELOG.md" | sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
 mkdir -p dist
 out="dist/gd-riichi-mahjong-${version}.zip"
 git archive --format=zip -o "$out" "$ref"

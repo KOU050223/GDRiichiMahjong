@@ -30,15 +30,16 @@ jobs:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      # スクリプトはこのワークフローのコミットのものを使い、配布物と CHANGELOG はタグから読む
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
           fetch-depth: 0
 
       - name: Check that the tag matches CHANGELOG.md
         run: |
           version="${TAG#v}"
-          latest="$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' CHANGELOG.md | head -n 1)"
+          git rev-parse --verify "refs/tags/$TAG" >/dev/null
+          latest="$(git show "$TAG:CHANGELOG.md" | sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
           if [ "$version" != "$latest" ]; then
             echo "::error::タグ $TAG と CHANGELOG.md の最新版 $latest が一致しません"
             exit 1
@@ -48,7 +49,8 @@ jobs:
       - name: Build ZIP and release notes
         run: |
           sh tools/package.sh "$TAG"
-          sh tools/release_notes.sh "$VERSION" > dist/release_notes.md
+          git show "$TAG:CHANGELOG.md" > dist/CHANGELOG.at-tag.md
+          sh tools/release_notes.sh "$VERSION" dist/CHANGELOG.at-tag.md > dist/release_notes.md
           cat dist/release_notes.md
 
       - name: Upload build (dry run)
