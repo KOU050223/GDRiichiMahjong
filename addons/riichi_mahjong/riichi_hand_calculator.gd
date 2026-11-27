@@ -156,6 +156,7 @@ static func estimate_hand_value(tiles: PackedInt32Array, win_tile: int, melds: A
 		if c.num_nuki_dora > 0:
 			ura_dora += int(ura_map.get(RiichiTiles.NORTH, 0)) * c.num_nuki_dora
 
+	@warning_ignore("integer_division")
 	var win_tile_34 := win_tile / 4
 	var calculated: Array[Dictionary] = []
 	var hand_yaku: Array[Dictionary] = []
@@ -538,6 +539,7 @@ static func _validate_meld(m: RiichiMeld, tiles: PackedInt32Array) -> String:
 static func _dora_count_map(indicators: PackedInt32Array, is_three_player: bool) -> Dictionary:
 	var m := {}
 	for ind in indicators:
+		@warning_ignore("integer_division")
 		var d := RiichiTiles.dora_from_indicator(ind / 4, is_three_player)
 		m[d] = int(m.get(d, 0)) + 1
 	return m

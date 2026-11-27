@@ -75,6 +75,7 @@ static func is_yaochu(index: int) -> bool:
 
 ## 0=萬, 1=筒, 2=索, 3=字
 static func suit_of(index: int) -> int:
+	@warning_ignore("integer_division")
 	return index / 9 if index < HONOR else 3
 
 
@@ -218,6 +219,7 @@ static func mpsz_to_136(s: String, has_aka_dora: bool = false) -> PackedInt32Arr
 static func from_136(tiles_136: PackedInt32Array) -> PackedInt32Array:
 	var arr := empty_34()
 	for t in tiles_136:
+		@warning_ignore("integer_division")
 		arr[t / 4] += 1
 	return arr
 

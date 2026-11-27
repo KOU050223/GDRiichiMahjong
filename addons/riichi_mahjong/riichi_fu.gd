@@ -132,4 +132,5 @@ static func calculate(hand: Array, win_tile: int, win_group: PackedInt32Array, c
 	var base := 20 if is_open_hand or is_tsumo else 30
 	details.append({"fu": base, "reason": BASE})
 	total += base
+	@warning_ignore("integer_division")
 	return {"details": details, "fu": (total + 9) / 10 * 10}

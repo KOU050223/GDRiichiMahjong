@@ -72,6 +72,7 @@ static func divide_hand(tiles_34: PackedInt32Array, melds_34: Array = []) -> Arr
 
 ## ブロックキー（tile*4 + BlockType）→ 34種インデックス列
 static func block_tiles(block: int) -> PackedInt32Array:
+	@warning_ignore("integer_division")
 	var tile := block / 4
 	match block % 4:
 		BlockType.QUAD: return PackedInt32Array([tile, tile, tile, tile])

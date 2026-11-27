@@ -9,6 +9,7 @@ func calc(mpsz: String, win: String, melds: Array = [], config: Dictionary = {},
 	var win_kind := RiichiTiles.string_to_index(win)
 	var win_tile := -1
 	for t in tiles:
+		@warning_ignore("integer_division")
 		if t / 4 == win_kind:
 			win_tile = t
 	var used := {}
@@ -17,6 +18,7 @@ func calc(mpsz: String, win: String, melds: Array = [], config: Dictionary = {},
 		var ids := PackedInt32Array()
 		for k in RiichiTiles.parse_mpsz(m[1]).order:
 			for t in tiles:
+				@warning_ignore("integer_division")
 				if t / 4 == k and not used.has(t):
 					ids.append(t)
 					used[t] = true

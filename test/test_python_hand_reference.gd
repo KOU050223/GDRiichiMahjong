@@ -63,6 +63,7 @@ func test_hand_calculator_matches_python() -> void:
 		if not ok:
 			errors += 1
 			if errors <= MAX_REPORT:
+				@warning_ignore("integer_division")
 				fail("%s win=%s melds=%s\n         期待 %s\n         実際 %s" % [RiichiTiles.tiles_136_to_mpsz(_ints(c.tiles)), RiichiTiles.index_to_string(int(c.win_tile) / 4), c.melds, want, got])
 	assert_eq(errors, 0, "/ %d 件" % cases.size())
 	assert_true(cases.size() >= 1000)

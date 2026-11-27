@@ -81,6 +81,7 @@ class _RegularShanten:
 
 	func calculate(count_of_tiles: int, is_three_player: bool) -> int:
 		_remove_honor_and_terminal_man_tiles(count_of_tiles, is_three_player)
+		@warning_ignore("integer_division")
 		var init_mentsu := (14 - count_of_tiles) / 3
 		for i in 27:
 			if _tiles[i] == 4:

@@ -45,6 +45,7 @@ static func from_mpsz(meld_type: Type, mpsz: String, is_opened: bool = true, has
 func tiles_34() -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for t in tiles:
+		@warning_ignore("integer_division")
 		out.append(t / 4)
 	return out
 
@@ -64,6 +65,7 @@ func is_valid() -> bool:
 	var ok := false
 	match type:
 		Type.CHI:
+			@warning_ignore("integer_division")
 			ok = t.size() == 3 and t[0] + 1 == t[1] and t[1] + 1 == t[2] and t[0] < 27 and t[0] / 9 == t[2] / 9
 		Type.PON:
 			ok = t.size() == 3 and t[0] == t[1] and t[1] == t[2]

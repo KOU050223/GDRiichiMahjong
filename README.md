@@ -1,137 +1,152 @@
 # GDRiichiMahjong
 
-Godot 4 用のリーチ麻雀ロジックライブラリ。純 GDScript なので Windows / macOS / Linux / Web / Android / iOS で同じ挙動になります。
+Riichi mahjong logic for Godot 4, written in pure GDScript.
+Shanten, winning-hand detection, waits and tile acceptance, yaku, fu and scoring.
 
-- 移植元: [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong)（Python, MIT）2.3.0
-- 動作確認: Godot 4.7.1
+[日本語版 README](README.ja.md)
 
-## 機能
+![GDRiichiMahjong](media/thumbnail.png)
 
-| クラス | 内容 |
+- **Pure GDScript.** No C#, no GDExtension, so it behaves the same on Windows, macOS, Linux, Web, Android and iOS.
+- **Pure functions.** Static functions on `RefCounted` classes. No nodes, no file access, no randomness.
+- **A faithful port.** Ported from the Python library [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong) 2.3.0 (MIT), whose authors report validating it on 26,148,050 four-player and 8,406,421 three-player winning hands from tenhou.net Phoenix replays. The test suite compares this port with the original on more than 20,000 cases.
+- **Tested on Godot 4.7.1.**
+
+## Features
+
+| Class | What it does |
 |---|---|
-| `RiichiTiles` | 牌表現。MPSZ文字列 ⇔ 34種配列 ⇔ 136配列、赤5、ドラ表示牌 |
-| `RiichiShanten` | シャンテン数（通常形・七対子・国士無双、副露あり、三麻） |
-| `RiichiAgari` | 和了形の判定（役は見ない） |
-| `RiichiHandDivider` | 和了形の全分解（役・符は分解によって変わるため） |
-| `RiichiWaits` | 待ち牌・受け入れ（残り枚数つき）・打牌候補 |
-| `RiichiScore` | 翻・符 → 点数（満貫以上、切り上げ満貫、数え役満、本場・供託、青天井） |
-| `RiichiHandCalculator` | 和了点の一括計算（役・翻・符・点数）。Python版 `HandCalculator.estimate_hand_value` 相当 |
-| `RiichiHandConfig` | 和了時の状況（ツモ・リーチ・一発・嶺上・自風・場風・本場など）とルール設定 |
-| `RiichiMeld` | 副露（チー・ポン・明槓・暗槓・加槓） |
-| `RiichiYaku` / `RiichiFu` | 役の定義（Python版と同じID、英名・日本語名つき）と成立条件、符計算 |
+| `RiichiTiles` | Tile notation: MPSZ strings (`"123m406p789s11z"`), 34-tile count arrays, 136-tile ID arrays, red fives, dora indicators |
+| `RiichiShanten` | Shanten number for regular hands, seven pairs and thirteen orphans, with open melds and three-player rules |
+| `RiichiAgari` | Is this a complete hand? (shape only, ignores yaku) |
+| `RiichiHandDivider` | Every way to split a complete hand into melds and a pair |
+| `RiichiWaits` | Winning tiles, tile acceptance (with tiles left), and the best discard |
+| `RiichiHandCalculator` | Full hand value: yaku, han, fu and points |
+| `RiichiHandConfig` | Win situation (tsumo, riichi, ippatsu, seat and round wind, honba, ...) and rule options |
+| `RiichiMeld` | Called melds: chi, pon, open kan, closed kan, added kan |
+| `RiichiYaku` / `RiichiFu` | Yaku definitions (same IDs as the Python library, English and Japanese names) and fu calculation |
+| `RiichiScore` | Han and fu to points: limit hands, kiriage mangan, kazoe yakuman, honba, riichi sticks, aotenjou |
 
-役は Python版にある63種すべて（ドラ・赤ドラ・裏ドラ、ローカル役の大車輪・大七星・八連荘・人和役満・オープン立直への放銃を含む）に対応しています。
+All 63 yaku from the Python library are supported, including dora, red fives and ura dora, and the optional local yaku (daisharin, daichisei, paarenchan, renhou as yakuman, sashikomi).
 
-## 導入
+## Installation
 
-`addons/riichi_mahjong/` を自分のプロジェクトにコピーしてください。各スクリプトに `class_name` があるので、プラグインを有効にしなくてもそのまま使えます。
+1. Copy `addons/riichi_mahjong/` into your project's `addons/` folder (or install it from the Godot Asset Store).
+2. That's it. Every script has a `class_name`, so there is no plugin to enable.
 
-## 使い方
+## Usage
+
+### Shanten, waits and discards
 
 ```gdscript
 var hand := RiichiTiles.mpsz_to_34("123m456p789s1122z")
 
-RiichiShanten.calculate(hand)         # 0（テンパイ）
-RiichiWaits.get_waits(hand)           # [27, 28]（1z と 2z のシャンポン待ち）
+RiichiShanten.calculate(hand)     # 0 (tenpai)
+RiichiWaits.get_waits(hand)       # [27, 28] -> 1z and 2z
 
-# 有効牌と残り枚数。visible には河・副露・ドラ表示牌など、自分以外に見えている牌を渡す
+# Tiles visible on the table: discards, melds, dora indicators
 var visible := RiichiTiles.mpsz_to_34("11z")
 var u := RiichiWaits.get_ukeire(hand, visible)
 # { shanten = 0, tiles = [27, 28], remaining = [0, 2], total = 2 }
 
-# 14枚の手で、どれを切るのが良いか
+# Which tile should I discard from 14 tiles?
 var best := RiichiWaits.get_discard_candidates(RiichiTiles.mpsz_to_34("123m456p789s11122z"))[0]
-# best.discard（切る牌）, best.shanten, best.tiles（有効牌）, best.total
-
-RiichiAgari.is_agari(RiichiTiles.mpsz_to_34("123m456p789s11222z"))   # true
-RiichiHandDivider.divide_hand(RiichiTiles.mpsz_to_34("111222333m456p77s"))  # 2通り
-
-RiichiScore.calculate(3, 30, false, false).main   # 3900（子 3翻30符 ロン）
+# best.discard (tile index), best.shanten, best.tiles (tiles that help), best.total
 ```
 
-### 和了点の計算
+### Hand value
 
-入力は Python版と同じく136形式です（赤5を区別するため）。手牌 `tiles` には副露した牌も含めます。
+Hand value uses 136-tile IDs, so red fives can be told apart. `tiles` must include the tiles of called melds.
 
 ```gdscript
 var tiles := RiichiTiles.mpsz_to_136("123m456p234789s55p")
-var win_tile := tiles[3]   # 4p（和了牌は tiles に含まれる136 ID）
+var win_tile := tiles[3]   # 4p
 
 var config := RiichiHandConfig.new()
 config.is_riichi = true
 config.is_tsumo = true
-config.player_wind = RiichiTiles.EAST   # 親
+config.player_wind = RiichiTiles.EAST   # dealer
 config.round_wind = RiichiTiles.EAST
-# Dictionary でも作れる: RiichiHandConfig.from_dict({"is_riichi": true, ...})
+# or: RiichiHandConfig.from_dict({"is_riichi": true, "is_tsumo": true, ...})
 
 var r := RiichiHandCalculator.estimate_hand_value(tiles, win_tile, [], PackedInt32Array(), config)
-# r.error == ""、r.han == 3、r.fu == 20
+# r.error == "", r.han == 3, r.fu == 20
 # r.cost == { main = 1300, additional = 1300, total = 3900, yaku_level = "", ... }
+# r.yaku.map(func(y): return y.name)    == ["Menzen Tsumo", "Riichi", "Pinfu"]
 # r.yaku.map(func(y): return y.name_ja) == ["門前清自摸和", "立直", "平和"]
-# r.fu_details == [{ fu = 20, reason = "base" }]
 ```
 
-副露は `RiichiMeld` で渡します。牌IDは `tiles` 中のものを使ってください。
+Called melds are passed as `RiichiMeld`, using tile IDs taken from `tiles`:
 
 ```gdscript
 var tiles := RiichiTiles.mpsz_to_136("234m456p678s55p777s")
-var chi := RiichiMeld.chi(tiles.slice(0, 3))          # 234m をチー
+var chi := RiichiMeld.chi(tiles.slice(0, 3))   # called 234m
 var c := RiichiHandConfig.from_dict({"has_open_tanyao": true, "player_wind": RiichiTiles.SOUTH, "round_wind": RiichiTiles.EAST})
 var r := RiichiHandCalculator.estimate_hand_value(tiles, tiles[13], [chi], PackedInt32Array(), c)
-# 喰いタン 1翻30符 1000点
+# open tanyao: 1 han 30 fu, 1000 points
 ```
 
-- `cost.main` / `cost.additional`: ロンなら `main` が放銃者の支払い。ツモなら `main` は親（子のツモ）または各家（親のツモ）、`additional` は子1人あたり。
-- 分解が複数ある手は、Python版と同じ基準（点数 → 役満か → 翻 → 符 → 符の内訳合計）で最も高いものを選びます。
-- エラーは `r.error` に `RiichiHandCalculator.ERR_*` の文字列が入ります（役なし `"no_yaku"`、和了形でない `"hand_not_winning"`、副露してリーチ `"open_hand_riichi_not_allowed"` など、Python版と同じ30種）。
+- `cost.main` / `cost.additional`: on ron, `main` is what the discarder pays. On tsumo, `main` is what the dealer pays (non-dealer win) or what each player pays (dealer win), and `additional` is what each non-dealer pays.
+- When a hand can be split in several ways, the highest-scoring split is used, with the same tie-breaking as the Python library.
+- Errors are returned in `r.error` as one of the `RiichiHandCalculator.ERR_*` strings, for example `"no_yaku"`, `"hand_not_winning"` or `"open_hand_riichi_not_allowed"`.
 
-### 入力と戻り値の決まり
-
-- 手牌は 34種配列 `PackedInt32Array`（長さ34）。インデックスは 0-8 = 1m-9m、9-17 = 1p-9p、18-26 = 1s-9s、27-33 = 東南西北白發中。
-- 枚数が 3n+1 / 3n+2 に満たない手牌は、足りない面子を副露済みとみなします（例: 7枚は2副露）。
-- MPSZ の `0` は赤5です。不正な文字列は `RiichiTiles.parse_mpsz()` が `{ ok = false, error = "..." }` を返し、`mpsz_to_34()` は空配列を返します。
-- シャンテン数の不正入力（15枚以上、3の倍数枚、同種5枚以上）は `RiichiShanten.INVALID`（99）を返します。テンパイと取り違えないよう大きな正数にしています。
-- 例外も `push_error` も使いません（`RiichiHandConfig.from_dict` に未知のキーを渡したときだけ `push_warning` します）。どの関数も Node・OS・ファイル・乱数に触れない純粋関数です。
-
-## テスト
-
-依存のない自前の小さなランナー（`test/run_tests.gd`）を使っています（GdUnit4 は不要）。
-アサーションの失敗に加えて、次の場合も FAIL として数え、終了コード 1 を返します。
-
-- テスト中の実行時エラー（null 参照・存在しないキーなど）。`OS.add_logger`（Godot 4.5 以降）でエラーを拾っています
-- 文法エラーなどで読み込めないテストファイル
-- `RiichiTestCase` を継承していないファイル、`test_` メソッドが1つもないファイル
+More examples: [`addons/riichi_mahjong/examples/basic_usage.gd`](addons/riichi_mahjong/examples/basic_usage.gd)
 
 ```sh
-godot --headless --path . -s test/run_tests.gd   # 失敗があれば終了コード 1
+godot --headless -s res://addons/riichi_mahjong/examples/basic_usage.gd
 ```
 
-- `test/test_*.gd`: 手で検算できる例（牌変換・シャンテン・和了/分解・待ち/受け入れ・点数・和了点計算）
-- `test/test_python_reference.gd`: Python版の出力との大量照合。シャンテン 8,848件・和了判定 5,348件・分解 1,470件・点数 3,696件
-- `test/test_python_hand_reference.gd`: 和了点計算の大量照合 5,000件。役・翻・符・符の内訳・点数・エラーをすべて比較。63種の役がすべて1回以上出る
+### Conventions
 
-照合データは `tools/` のスクリプトで作ります（乱数シード固定）。
+- A 34-tile array is a `PackedInt32Array` of length 34 holding tile counts. Indices: 0-8 = 1m-9m, 9-17 = 1p-9p, 18-26 = 1s-9s, 27-33 = East, South, West, North, White, Green, Red.
+- In MPSZ strings, `0` is a red five.
+- A hand with fewer than 13 or 14 tiles is treated as having called melds for the missing sets (7 tiles = 2 melds called).
+- Invalid MPSZ strings: `RiichiTiles.parse_mpsz()` returns `{ ok = false, error = "..." }`, and `mpsz_to_34()` returns an empty array.
+- Invalid shanten input returns `RiichiShanten.INVALID` (99), a large positive number so it is never mistaken for tenpai.
+- No exceptions and no `push_error`. The only exception is `RiichiHandConfig.from_dict()`, which calls `push_warning` for an unknown key.
+
+## Differences from the Python library
+
+Results (yaku, han, fu, points, errors) match the Python library. The only intentional differences are:
+
+- `RiichiScore` `yaku_level`: the Python library overwrites the label of kazoe yakuman (kazoe sanbaiman) with `"yakuman"` (`"sanbaiman"`). This port returns `"kazoe yakuman"` (`"kazoe sanbaiman"`). Points are the same.
+- `RiichiTiles.mpsz_to_136("5555m", true)`: the Python library gives the fourth tile the ID of a 6m. This port uses the red-five ID.
+- `RiichiWaits.get_waits` does not list tiles you already hold all four of.
+
+API mapping to the Python library: [SPEC.md](SPEC.md)
+
+## Limitations
+
+- With aotenjou (no limit) scoring, points above 2^62 (several stacked yakuman) do not fit in GDScript's 64-bit integers and are wrong.
+- Nuki dora (three-player North) is passed as a count, `RiichiHandConfig.num_nuki_dora`. A `RiichiMeld.Type.NUKI` meld is an error, as in the Python library.
+
+## Tests
+
+The project uses a small, dependency-free test runner:
 
 ```sh
-uv run --with mahjong==2.3.0 python tools/gen_reference.py        # シャンテン・和了・分解・点数表
-uv run --with mahjong==2.3.0 python tools/gen_hand_reference.py   # 和了点計算
+godot --headless --path . --import          # first time only, registers class_name scripts
+godot --headless --path . -s test/run_tests.gd   # exit code 1 on failure
 ```
 
-`gen_hand_reference.py` は和了形を無作為に組み、副露（チー・ポン・明槓・暗槓・加槓）・ドラ・状況・ルール設定も無作為に選びます。約1割は矛盾した状況（副露してリーチなど）にして、エラー判定も照合しています。別シードの3万件でも全件一致を確認しました。
+Besides failed assertions, the runner also fails on runtime errors inside a test, on test files that fail to load, and on files with no `test_` methods.
 
-## Python版との違い
+- `test/test_*.gd`: readable, hand-checked examples
+- `test/test_python_reference.gd`: compared with the Python library on 8,848 shanten, 5,348 winning-hand, 1,470 hand-split and 3,696 scoring cases
+- `test/test_python_hand_reference.gd`: compared with the Python library on 5,000 full hand-value cases (yaku, han, fu, fu breakdown, points and errors). Every one of the 63 yaku appears at least once.
 
-計算結果（役・翻・符・点数・エラー）は Python版と一致させています。違いは次の点だけです。
+The reference data is generated from the Python library with a fixed seed:
 
-- `RiichiScore` の `yaku_level`: Python版は数え役満（数え三倍満）の名前を `"yakuman"`（`"sanbaiman"`）で上書きしてしまいます。こちらは `"kazoe yakuman"`（`"kazoe sanbaiman"`）を返します。点数は同じです。
-- `RiichiTiles.mpsz_to_136("5555m", true)`: Python版は4枚目に 6m のIDを割り当てますが、こちらは赤5のIDを使います。
-- `RiichiWaits.get_waits`: 自分で4枚持っている牌は待ちに含めません。Python版の `Agari.is_agari` に5枚目を足すと和了扱いになる手がありますが、シャンテン数ではテンパイにならないので、それに合わせています。
+```sh
+uv run --with mahjong==2.3.0 python tools/gen_reference.py
+uv run --with mahjong==2.3.0 python tools/gen_hand_reference.py
+```
 
-## 制限
+## Credits
 
-- 青天井で点数が 2^62 を超える手（役満を何重にも重ねた場合）は、GDScript の64bit整数に収まらないため正しく計算できません。
-- 抜きドラは `RiichiHandConfig.num_nuki_dora` で枚数を渡します（`RiichiMeld.Type.NUKI` の副露は Python版と同じくエラー）。
+- Original library: [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong) by the mahjong Python library contributors (MIT). Shanten, agari, hand dividing, yaku, fu and scoring are ported from it.
+- This port was written with the help of an AI coding assistant (Claude) and checked against the original library with the tests above.
 
-## ライセンス
+## License
 
-移植元と同じく MIT。
+MIT. See [LICENSE](LICENSE). The license file includes the original library's copyright notice.

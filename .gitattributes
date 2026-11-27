@@ -1,1 +1,9 @@
+# Normalize line endings for all files that Git considers text files.
 * text=auto eol=lf
+
+# Only include the addons folder in downloaded archives (git archive / Asset Store ZIP).
+/** export-ignore
+/addons !export-ignore
+/addons/** !export-ignore
+
+*.png binary

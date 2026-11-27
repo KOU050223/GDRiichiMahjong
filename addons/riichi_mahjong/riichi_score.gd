@@ -43,6 +43,7 @@ static func calculate(han: int, fu: int, is_dealer: bool, is_tsumo: bool, honba:
 	if han >= 5:
 		if han >= 78:
 			yaku_level = "6x yakuman"
+			@warning_ignore("integer_division")
 			rounded = 48000 if opt.limit_to_sextuple_yakuman else 48000 + ((han - 78) / 13) * 8000
 		elif han >= 65:
 			yaku_level = "5x yakuman"
@@ -127,6 +128,7 @@ static func calculate(han: int, fu: int, is_dealer: bool, is_tsumo: bool, honba:
 
 
 static func _ceil100(x: int) -> int:
+	@warning_ignore("integer_division")
 	return (x + 99) / 100 * 100
 
 

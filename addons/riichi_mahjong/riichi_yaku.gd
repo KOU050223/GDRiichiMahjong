@@ -277,6 +277,7 @@ static func ittsu(hand: Array) -> bool:
 			3: bit = 2
 			6: bit = 4
 			_: continue
+		@warning_ignore("integer_division")
 		masks[first / 9] |= bit
 	return masks[0] == 7 or masks[1] == 7 or masks[2] == 7
 
@@ -306,6 +307,7 @@ static func sanshoku(hand: Array) -> bool:
 		var first := item[0]
 		if first + 1 != item[1]:
 			continue
+		@warning_ignore("integer_division")
 		masks[first / 9] |= 1 << (first % 9)
 	return (masks[0] & masks[1] & masks[2]) != 0
 
@@ -316,6 +318,7 @@ static func sanshoku_douko(hand: Array) -> bool:
 		var first := item[0]
 		if first >= 27 or not is_pon_or_kan(item):
 			continue
+		@warning_ignore("integer_division")
 		masks[first / 9] |= 1 << (first % 9)
 	return (masks[0] & masks[1] & masks[2]) != 0
 
