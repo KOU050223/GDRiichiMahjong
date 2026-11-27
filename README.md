@@ -10,7 +10,7 @@ Shanten, winning-hand detection, waits and tile acceptance, yaku, fu and scoring
 - **Pure GDScript.** No C#, no GDExtension, so it behaves the same on Windows, macOS, Linux, Web, Android and iOS.
 - **Pure functions.** Static functions on `RefCounted` classes. No nodes, no file access, no randomness.
 - **A faithful port.** Ported from the Python library [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong) 2.3.0 (MIT), whose authors report validating it on 26,148,050 four-player and 8,406,421 three-player winning hands from tenhou.net Phoenix replays. The test suite compares this port with the original on more than 20,000 cases.
-- **Tested on Godot 4.7.1.**
+- **Godot 4.2 or later.** Tested on 4.2.2, 4.3, 4.4.1, 4.5.2, 4.6.3 and 4.7.2.
 
 ## Features
 
@@ -129,7 +129,7 @@ godot --headless --path . --import          # first time only, registers class_n
 godot --headless --path . -s test/run_tests.gd   # exit code 1 on failure
 ```
 
-Besides failed assertions, the runner also fails on runtime errors inside a test, on test files that fail to load, and on files with no `test_` methods.
+Besides failed assertions, the runner also fails on runtime errors inside a test, on test files that fail to load, and on files with no `test_` methods. Catching runtime errors needs the `Logger` class from Godot 4.5; on older versions only assertions are checked. CI runs the tests on every Godot version listed above.
 
 - `test/test_*.gd`: readable, hand-checked examples
 - `test/test_python_reference.gd`: compared with the Python library on 8,848 shanten, 5,348 winning-hand, 1,470 hand-split and 3,696 scoring cases

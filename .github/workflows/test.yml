@@ -8,8 +8,13 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ["4.2.2", "4.3", "4.4.1", "4.5.2", "4.6.3", "4.7.2"]
+    name: Godot ${{ matrix.godot }}
     env:
-      GODOT_VERSION: 4.7.1
+      GODOT_VERSION: ${{ matrix.godot }}
     steps:
       - uses: actions/checkout@v7
 

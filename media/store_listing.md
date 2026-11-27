@@ -50,6 +50,6 @@ The GDScript port, tests and documentation were written with the help of an AI c
 ## Version
 
 - Name: 0.2.0
-- Minimum Godot version: 4.7
+- Minimum Godot version: 4.2（4.2.2 / 4.3 / 4.4.1 / 4.5.2 / 4.6.3 / 4.7.2 で確認済み）
 - Upload: dist/gd-riichi-mahjong-0.2.0.zip (created by `sh tools/package.sh`)
 - Changelog: see CHANGELOG.md

@@ -5,7 +5,7 @@ Godot 4 用のリーチ麻雀ロジックライブラリ。純 GDScript なの�
 [English README](README.md)
 
 - 移植元: [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong)（Python, MIT）2.3.0。天鳳鳳凰卓の和了 26,148,050件（四麻）と 8,406,421件（三麻）で検証されたと公表されているライブラリです
-- 動作確認: Godot 4.7.1
+- 対応: Godot 4.2 以降。4.2.2・4.3・4.4.1・4.5.2・4.6.3・4.7.2 でテストが通ることを確認済み
 
 ## 機能
 
@@ -102,7 +102,7 @@ var r := RiichiHandCalculator.estimate_hand_value(tiles, tiles[13], [chi], Packe
 依存のない自前の小さなランナー（`test/run_tests.gd`）を使っています（GdUnit4 は不要）。
 アサーションの失敗に加えて、次の場合も FAIL として数え、終了コード 1 を返します。
 
-- テスト中の実行時エラー（null 参照・存在しないキーなど）。`OS.add_logger`（Godot 4.5 以降）でエラーを拾っています
+- テスト中の実行時エラー（null 参照・存在しないキーなど）。`OS.add_logger` でエラーを拾っているので、検出できるのは Godot 4.5 以降です。それより古い Godot ではアサーションだけで判定します
 - 文法エラーなどで読み込めないテストファイル
 - `RiichiTestCase` を継承していないファイル、`test_` メソッドが1つもないファイル
 

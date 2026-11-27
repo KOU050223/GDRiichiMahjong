@@ -10,3 +10,4 @@ First public release.
 - Waits, tile acceptance and discard candidates
 - Hand value: all 63 yaku of the Python library, fu, points (kiriage, kazoe limits, aotenjou, nagashi mangan)
 - Compared with the Python library `mahjong` 2.3.0 on more than 20,000 cases
+- Supports Godot 4.2 and later (tested on 4.2.2, 4.3, 4.4.1, 4.5.2, 4.6.3 and 4.7.2)

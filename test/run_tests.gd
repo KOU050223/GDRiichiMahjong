@@ -9,34 +9,17 @@ extends SceneTree
 ##   - テストファイルが読み込めない（文法エラーなど）
 ##   - RiichiTestCase を継承していない / test_ メソッドが1つもない
 ##   - テストファイルが1つも見つからない
-
-
-class _ErrorCatcher extends Logger:
-	var _mutex := Mutex.new()
-	var _errors: PackedStringArray = []
-
-	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		if error_type == ERROR_TYPE_WARNING:
-			return
-		var msg := rationale if rationale != "" else code
-		_mutex.lock()
-		_errors.append("%s (%s:%d %s)" % [msg, file, line, function])
-		_mutex.unlock()
-
-	func _log_message(_message: String, _error: bool) -> void:
-		pass
-
-	func take() -> PackedStringArray:
-		_mutex.lock()
-		var out := _errors
-		_errors = PackedStringArray()
-		_mutex.unlock()
-		return out
+## 実行時エラーの検出は Godot 4.5 以降のみ（Logger クラスが必要）。それより古い Godot ではアサーションだけで判定する。
 
 
 func _init() -> void:
-	var catcher := _ErrorCatcher.new()
-	OS.add_logger(catcher)
+	# Logger は Godot 4.5 で追加された。古い Godot でも文法エラーにならないよう、別ファイルを動的に読み込む
+	var catcher: Object = null
+	if ClassDB.class_exists("Logger"):
+		catcher = (load("res://test/error_catcher.gd") as GDScript).new()
+		OS.call("add_logger", catcher)
+	else:
+		print("注意: Godot %s には Logger がないため、テスト中の実行時エラーは検出できません（4.5 以降で検出）\n" % Engine.get_version_info().string)
 
 	var dir := DirAccess.open("res://test")
 	var files := PackedStringArray()
@@ -53,9 +36,9 @@ func _init() -> void:
 
 	for f in files:
 		var label := f.get_basename()
-		catcher.take()
+		_take(catcher)
 		var script := load("res://test/" + f) as GDScript
-		var load_errors := catcher.take()
+		var load_errors := _take(catcher)
 		if script == null or not script.can_instantiate():
 			total += 1
 			failed += 1
@@ -77,7 +60,7 @@ func _init() -> void:
 		for m in methods:
 			total += 1
 			var name := "%s::%s" % [label, m]
-			catcher.take()
+			_take(catcher)
 			var tc := script.new() as RiichiTestCase
 			if tc == null:
 				failed += 1
@@ -86,7 +69,7 @@ func _init() -> void:
 			tc.set_current(name)
 			tc.call(m)
 			var messages: Array[String] = tc.failures.duplicate()
-			for e in catcher.take():
+			for e in _take(catcher):
 				messages.append("%s: 実行時エラー %s" % [name, e])
 			if messages.is_empty():
 				print("  PASS ", name)
@@ -96,6 +79,13 @@ func _init() -> void:
 				for msg in messages:
 					print("       ", msg)
 
-	OS.remove_logger(catcher)
+	if catcher != null:
+		OS.call("remove_logger", catcher)
 	print("\n%d / %d passed" % [total - failed, total])
 	quit(1 if failed > 0 else 0)
+
+
+func _take(catcher: Object) -> PackedStringArray:
+	if catcher == null:
+		return PackedStringArray()
+	return catcher.call("take")
