@@ -131,6 +131,8 @@ uv run --with mahjong==2.3.0 python tools/gen_hand_reference.py   # 和了点計
 - `RiichiTiles.mpsz_to_136("5555m", true)`: Python版は4枚目に 6m のIDを割り当てますが、こちらは赤5のIDを使います。
 - `RiichiWaits.get_waits`: 自分で4枚持っている牌は待ちに含めません。Python版の `Agari.is_agari` に5枚目を足すと和了扱いになる手がありますが、シャンテン数ではテンパイにならないので、それに合わせています。
 
+Python版との API の対応表: [docs/SPEC.md](docs/SPEC.md)
+
 ## 制限
 
 - 青天井で点数が 2^62 を超える手（役満を何重にも重ねた場合）は、GDScript の64bit整数に収まらないため正しく計算できません。

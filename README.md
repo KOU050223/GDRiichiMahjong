@@ -113,7 +113,7 @@ Results (yaku, han, fu, points, errors) match the Python library. The only inten
 - `RiichiTiles.mpsz_to_136("5555m", true)`: the Python library gives the fourth tile the ID of a 6m. This port uses the red-five ID.
 - `RiichiWaits.get_waits` does not list tiles you already hold all four of.
 
-API mapping to the Python library: [SPEC.md](SPEC.md)
+API mapping to the Python library: [docs/SPEC.md](docs/SPEC.md)
 
 ## Limitations
 

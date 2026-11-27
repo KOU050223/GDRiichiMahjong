@@ -40,12 +40,11 @@ MIT
 
 ## AI usage disclosure
 
-The GDScript port, tests and documentation were written with the help of an AI coding assistant (Claude by Anthropic), directed and reviewed by the author. The logic is ported from the MIT-licensed Python library MahjongRepository/mahjong. Correctness was checked by comparing the results with that library on more than 20,000 test cases. The icon and thumbnail were drawn as SVG by the same assistant.
+The GDScript port, tests and documentation were written with the help of an AI coding assistant (Claude by Anthropic), directed and reviewed by the author. The logic is ported from the MIT-licensed Python library MahjongRepository/mahjong. Correctness was checked by comparing the results with that library on more than 20,000 test cases. The thumbnail was drawn as SVG by the same assistant.
 
 ## Media
 
 - Thumbnail (16:9): media/thumbnail.png (1280x720)
-- Icon (square, for the legacy Asset Library): media/icon.png (256x256)
 
 ## Version
 
