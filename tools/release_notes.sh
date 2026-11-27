@@ -18,7 +18,7 @@ cat <<NOTES
 
 ## Install
 
-Download \`gd-riichi-mahjong-${version}.zip\` below and extract it into your project. It contains only \`addons/riichi_mahjong/\`. Every script has a \`class_name\`, so there is no plugin to enable.
+Download \`GDRiichiMahjong-${version}.zip\` below and extract it into your project. It contains only \`addons/riichi_mahjong/\`. Every script has a \`class_name\`, so there is no plugin to enable.
 
 ## Compatibility
 

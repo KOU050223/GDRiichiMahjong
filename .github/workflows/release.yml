@@ -57,13 +57,13 @@ jobs:
         if: env.DRY_RUN == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: gd-riichi-mahjong-${{ env.VERSION }}
+          name: GDRiichiMahjong-${{ env.VERSION }}
           path: dist/
 
       - name: Create GitHub release
         if: env.DRY_RUN != 'true'
         run: |
-          gh release create "$TAG" "dist/gd-riichi-mahjong-${VERSION}.zip" \
+          gh release create "$TAG" "dist/GDRiichiMahjong-${VERSION}.zip" \
             --title "GDRiichiMahjong ${VERSION}" \
             --notes-file dist/release_notes.md \
             --verify-tag
