@@ -136,6 +136,15 @@ uv run --with mahjong==2.3.0 python tools/gen_hand_reference.py   # 和了点計
 - 青天井で点数が 2^62 を超える手（役満を何重にも重ねた場合）は、GDScript の64bit整数に収まらないため正しく計算できません。
 - 抜きドラは `RiichiHandConfig.num_nuki_dora` で枚数を渡します（`RiichiMeld.Type.NUKI` の副露は Python版と同じくエラー）。
 
+## リリース手順
+
+1. `CHANGELOG.md` の先頭に `## 0.3.0 (YYYY-MM-DD)` の節を足してコミットする
+2. タグを切って push する: `git tag -a v0.3.0 -m v0.3.0 && git push origin v0.3.0`
+3. GitHub Actions（`.github/workflows/release.yml`）が、Godot 4.2〜4.7 の全バージョンでテストし、通れば ZIP を添付した GitHub リリースを作る。タグと CHANGELOG の版が違うと止まる
+4. リリースに付いた ZIP を Godot Asset Store の「バージョン」タブから手でアップロードする（ストアにはまだアップロード用の API がないため）
+
+Actions の画面から release を手動実行すると、既定では dry run になり、リリースを作らずに ZIP とリリースノートだけを成果物として作る。
+
 ## クレジット
 
 - 移植元: [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong)（mahjong Python library contributors, MIT）。シャンテン・和了判定・分解・役・符・点数計算はここから移植しています。

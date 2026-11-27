@@ -142,6 +142,15 @@ uv run --with mahjong==2.3.0 python tools/gen_reference.py
 uv run --with mahjong==2.3.0 python tools/gen_hand_reference.py
 ```
 
+## Releasing
+
+1. Add a `## 0.3.0 (YYYY-MM-DD)` section at the top of `CHANGELOG.md` and commit it.
+2. Tag and push: `git tag -a v0.3.0 -m v0.3.0 && git push origin v0.3.0`.
+3. GitHub Actions (`.github/workflows/release.yml`) runs the tests on every supported Godot version and, if they pass, creates a GitHub release with the ZIP attached. It stops if the tag does not match the version in `CHANGELOG.md`.
+4. Upload the ZIP from the release to the Godot Asset Store by hand. The store has no upload API yet.
+
+Running the release workflow by hand from the Actions tab is a dry run by default: it builds the ZIP and release notes as an artifact without creating a release.
+
 ## Credits
 
 - Original library: [MahjongRepository/mahjong](https://github.com/MahjongRepository/mahjong) by the mahjong Python library contributors (MIT). Shanten, agari, hand dividing, yaku, fu and scoring are ported from it.

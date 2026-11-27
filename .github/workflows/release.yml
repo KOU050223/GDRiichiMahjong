@@ -1,0 +1,67 @@
+name: release
+
+# v0.3.0 のようなタグを push すると、全 Godot バージョンでテストしてから GitHub リリースを作る。
+# 手動実行（workflow_dispatch）は既定で dry run。ZIP とリリースノートを作って成果物に置くだけで、リリースは作らない。
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "対象のタグ（例: v0.2.0）"
+        required: true
+      dry_run:
+        description: "リリースを作らずに ZIP とノートだけ作る"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - name: Check that the tag matches CHANGELOG.md
+        run: |
+          version="${TAG#v}"
+          latest="$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' CHANGELOG.md | head -n 1)"
+          if [ "$version" != "$latest" ]; then
+            echo "::error::タグ $TAG と CHANGELOG.md の最新版 $latest が一致しません"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build ZIP and release notes
+        run: |
+          sh tools/package.sh "$TAG"
+          sh tools/release_notes.sh "$VERSION" > dist/release_notes.md
+          cat dist/release_notes.md
+
+      - name: Upload build (dry run)
+        if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: gd-riichi-mahjong-${{ env.VERSION }}
+          path: dist/
+
+      - name: Create GitHub release
+        if: env.DRY_RUN != 'true'
+        run: |
+          gh release create "$TAG" "dist/gd-riichi-mahjong-${VERSION}.zip" \
+            --title "GDRiichiMahjong ${VERSION}" \
+            --notes-file dist/release_notes.md \
+            --verify-tag
