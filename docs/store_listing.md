@@ -40,7 +40,7 @@ MIT
 
 ## AI usage disclosure
 
-The GDScript port, tests and documentation were written with the help of an AI coding assistant (Claude by Anthropic), directed and reviewed by the author. The logic is ported from the MIT-licensed Python library MahjongRepository/mahjong. Correctness was checked by comparing the results with that library on more than 20,000 test cases. The thumbnail was drawn as SVG by the same assistant.
+Code, tests, docs and thumbnail were made with an AI assistant (Claude), reviewed by the author. Ported from the MIT-licensed Python library MahjongRepository/mahjong and verified against it on 20,000+ test cases.
 
 ## Media
 
