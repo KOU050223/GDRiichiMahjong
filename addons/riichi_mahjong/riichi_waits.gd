@@ -44,6 +44,12 @@ static func get_ukeire(tiles_34: PackedInt32Array, visible_34: PackedInt32Array 
 	result.shanten = current
 	if current == RiichiShanten.INVALID or current <= RiichiShanten.AGARI_STATE:
 		return result
+	var n := RiichiTiles.count(tiles_34) + 1
+	# 近くに牌がない牌（同じ色の ±2 に1枚もなく、自分も持っていない）は、引いても通常形では
+	# 孤立牌にしかならないので、通常形のシャンテン数は変わらない。七対子・国士だけ数え直す。
+	# ただし4枚持ちの牌があると「孤立牌が4枚持ちの牌だけ」の例外に効くので、そのときは全部計算する
+	var skip_far := not tiles_34.has(4)
+	var regular_now := RiichiShanten._regular_unchecked(tiles_34, n - 1, false) if skip_far else 0
 	var t := tiles_34.duplicate()
 	var tiles := PackedInt32Array()
 	var remaining := PackedInt32Array()
@@ -52,7 +58,17 @@ static func get_ukeire(tiles_34: PackedInt32Array, visible_34: PackedInt32Array 
 		if t[i] >= 4:
 			continue
 		t[i] += 1
-		if RiichiShanten.calculate(t, use_chiitoitsu, use_kokushi) < current:
+		var s: int
+		if skip_far and not _has_neighbor(tiles_34, i):
+			s = regular_now
+			if n >= 13:
+				if use_chiitoitsu:
+					s = mini(s, RiichiShanten.chiitoitsu(t))
+				if use_kokushi:
+					s = mini(s, RiichiShanten.kokushi(t))
+		else:
+			s = RiichiShanten._calculate_unchecked(t, n, use_chiitoitsu, use_kokushi)
+		if s < current:
 			var rest := 4 - tiles_34[i]
 			if visible_34.size() == 34:
 				rest -= visible_34[i]
@@ -65,6 +81,21 @@ static func get_ukeire(tiles_34: PackedInt32Array, visible_34: PackedInt32Array 
 	result.remaining = remaining
 	result.total = total
 	return result
+
+
+## i を持っているか、同じ色の ±2 以内に牌があるか（字牌は自分だけ）
+static func _has_neighbor(tiles_34: PackedInt32Array, i: int) -> bool:
+	if tiles_34[i] > 0:
+		return true
+	if i >= 27:
+		return false
+	var base := i - i % 9
+	var pos := i % 9
+	for d in [-2, -1, 1, 2]:
+		var j: int = pos + d
+		if j >= 0 and j < 9 and tiles_34[base + j] > 0:
+			return true
+	return false
 
 
 ## 3n+2枚の手牌について、各打牌後のシャンテン数と受け入れを返す。
